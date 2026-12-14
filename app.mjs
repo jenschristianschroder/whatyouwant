@@ -30,6 +30,7 @@ function restore() {
     } catch (error) {
       notify(`${error.message} Opening a fresh garden instead.`);
       console.warn('Invalid shared garden:', error);
+      return;
     }
   }
   try {
@@ -43,17 +44,20 @@ function restore() {
 }
 
 function persist() {
+  let saved = true;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(garden));
   } catch (error) {
+    saved = false;
+    notify('This browser cannot save your garden. Use Share to keep it.');
     if (!storageWarningShown) {
       storageWarningShown = true;
-      notify('This browser cannot save your garden. Use Share to keep it.');
       console.warn('Garden save failed:', error);
     }
   }
   // A shared link is an import, not a second source of truth after editing.
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  return saved;
 }
 
 function svgElement(tag, attributes = {}) {
@@ -224,13 +228,12 @@ function newGarden(mood = garden.mood, preserveTempo = false) {
   garden = generateGarden(mood, seed);
   if (preserveTempo) garden.tempo = tempo;
   render();
-  persist();
+  return persist();
 }
 
 $('#play-button').addEventListener('click', togglePlayback);
 $('#generate-button').addEventListener('click', () => {
-  newGarden(garden.mood, true);
-  notify('A new constellation. A fresh little possibility.');
+  if (newGarden(garden.mood, true)) notify('A new constellation. A fresh little possibility.');
 });
 document.querySelectorAll('[data-mood]').forEach(button => button.addEventListener('click', () => {
   if (button.dataset.mood === garden.mood) return;
