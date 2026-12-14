@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="A tiny universe of sound. Plant notes, find a rhythm, and make something that has never existed before. A free pocket instrument.">
+    <title>ORBIT — a pocket sound garden</title>
+    <script>
+      (() => {
+        const param = new URLSearchParams(window.location.search).get("scoutTheme");
+        const theme =
+          param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      })();
+    </script>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <svg class="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5Z"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M5 13v7h14v-7"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 8a2.6 2.6 0 0 1 5 1c0 2-2.5 2-2.5 4m0 3v.1"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-volume" viewBox="0 0 24 24"><path d="m11 5-6 5H2v4h3l6 5Zm4 3a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+    </svg>
+
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="wordmark" href="./" aria-label="ORBIT home"><span class="brand-mark" aria-hidden="true"></span>ORBIT<span class="brand-caption">POCKET SOUND GARDEN</span></a>
+        <div class="header-actions">
+          <span class="edition">SMALL EXPERIMENT / Nº 001</span>
+          <button class="icon-button" id="theme-button" aria-label="Switch color theme"><svg><use href="#i-sun"/></svg></button>
+          <button class="icon-button" id="help-button" aria-label="How to play"><svg><use href="#i-help"/></svg></button>
+        </div>
+      </header>
+
+      <main>
+        <section class="intro" aria-labelledby="main-title">
+          <div>
+            <p class="eyebrow"><span class="tiny-star" aria-hidden="true">✳</span> A SMALL ESCAPE FROM THE SCROLL</p>
+            <h1 id="main-title">Less noise.<br>More <em>wonder.</em></h1>
+          </div>
+          <div class="intro-aside">
+            <p>A little universe that sounds like you.<br> Plant a few notes. Let them orbit.<br> See where you end up.</p>
+            <span class="headphone-note"><svg aria-hidden="true"><use href="#i-volume"/></svg> Best with headphones. Good without a plan.</span>
+          </div>
+        </section>
+
+        <section class="studio" aria-label="Sound garden studio">
+          <div class="universe">
+            <div class="universe-topline"><span><span class="status-dot"></span><span id="universe-status">WAITING TO BLOOM</span></span><span id="note-count">12 NOTES / ∞ POSSIBILITIES</span></div>
+            <div class="orbit-wrap" id="orbit-wrap">
+              <svg id="orbit" viewBox="-200 -200 400 400" aria-label="Circular sequencer: four rings and twelve steps. Tap a dot to plant or remove a note.">
+                <defs>
+                  <radialGradient id="halo"><stop offset="0%" stop-color="var(--cp-accent)" stop-opacity=".1"/><stop offset="100%" stop-color="var(--cp-accent)" stop-opacity="0"/></radialGradient>
+                </defs>
+                <circle r="195" fill="url(#halo)" stroke="none"/>
+                <g id="stardust" aria-hidden="true"></g>
+                <g class="orbit-tracks" aria-hidden="true"><circle r="59"/><circle r="91"/><circle r="123"/><circle r="155"/></g>
+                <g id="step-marks" aria-hidden="true"></g>
+                <g id="sweep" aria-hidden="true"><path class="sweep-line" d="M0 -37V-163"/><circle class="sweep-tip" cy="-167" r="2"/></g>
+                <g id="notes" role="group" aria-label="Plant notes"></g>
+                <circle class="orbit-core" r="29" aria-hidden="true"/>
+                <g class="core-symbol" aria-hidden="true"><path d="M-8 0H8M0-8V8"/><circle r="13"/></g>
+              </svg>
+              <span class="orbit-coordinate coordinate-left" aria-hidden="true">SOUND<br>IN SPACE</span>
+              <span class="orbit-coordinate coordinate-right" aria-hidden="true">12 STEPS<br>4 VOICES</span>
+            </div>
+            <div class="garden-instruction"><span class="instruction-line"></span><p id="garden-instruction">Tap the dots. Plant a note.</p><span class="instruction-line"></span></div>
+            <div class="universe-bottomline"><span id="key-label">C MAJOR SEVENTH</span><div class="beat-meter" id="beat-meter" aria-hidden="true"></div><span>MADE BY YOU</span></div>
+          </div>
+
+          <aside class="control-panel" aria-label="Garden controls">
+            <div class="panel-heading"><span class="eyebrow">YOUR LITTLE UNIVERSE</span><span class="panel-number" aria-hidden="true">01—∞</span></div>
+            <h2 id="garden-name">Velvet moon</h2>
+            <p class="garden-description" id="garden-description">Warm keys, wide skies, nowhere to be.</p>
+
+            <fieldset class="mood-fieldset">
+              <legend class="control-label">01 / PICK A FEELING</legend>
+              <div class="mood-options">
+                <button class="mood-button active" data-mood="moon" aria-pressed="true"><span class="mood-art mood-moon" aria-hidden="true">◒</span><span>Moonrise<small>slow & spacious</small></span><span class="mood-check" aria-hidden="true"></span></button>
+                <button class="mood-button" data-mood="rain" aria-pressed="false"><span class="mood-art mood-rain" aria-hidden="true">⠿</span><span>Soft rain<small>gentle & curious</small></span><span class="mood-check" aria-hidden="true"></span></button>
+                <button class="mood-button" data-mood="sun" aria-pressed="false"><span class="mood-art mood-sun" aria-hidden="true">☼</span><span>Daybreak<small>bright & hopeful</small></span><span class="mood-check" aria-hidden="true"></span></button>
+              </div>
+            </fieldset>
+
+            <div class="tempo-control">
+              <label class="control-label" for="tempo">02 / FIND YOUR PACE</label>
+              <output for="tempo" id="tempo-value">72 <span>BPM</span></output>
+              <input id="tempo" type="range" min="48" max="120" value="72" aria-label="Tempo in beats per minute">
+              <div class="range-captions"><span>Take it easy</span><span>A little energy</span></div>
+            </div>
+            <div class="secondary-actions">
+              <button id="generate-button" class="secondary-button"><svg aria-hidden="true"><use href="#i-spark"/></svg>New constellation</button>
+              <button id="share-button" class="icon-button share-button" aria-label="Share this garden"><svg><use href="#i-share"/></svg></button>
+            </div>
+            <p class="private-note">No accounts. No uploads. Just a moment for you.</p>
+          </aside>
+        </section>
+
+        <section class="transport" aria-label="Playback controls">
+          <div class="transport-meta"><span class="record-icon" aria-hidden="true"></span><div><strong id="transport-title">Your moment is ready.</strong><span id="transport-detail">Entirely yours. Endlessly looping.</span></div></div>
+          <button id="play-button" class="play-button"><svg aria-hidden="true"><use href="#i-play"/></svg><span>Let it play</span></button>
+          <div class="transport-tools">
+            <label class="volume-label" for="volume"><svg aria-hidden="true"><use href="#i-volume"/></svg><span class="sr-only">Volume</span></label>
+            <input id="volume" type="range" min="0" max="100" value="65" aria-label="Volume">
+            <button id="export-button" class="icon-button" aria-label="Download your loop as WAV"><svg><use href="#i-download"/></svg></button>
+          </div>
+        </section>
+        <footer class="site-footer"><p>NOT EVERYTHING NEEDS TO BE PRODUCTIVE.</p><span>Sometimes, it just needs to feel good. <span class="footer-star" aria-hidden="true">✳</span></span></footer>
+      </main>
+    </div>
+
+    <dialog id="help-dialog" aria-labelledby="help-title">
+      <div class="dialog-top"><span class="eyebrow">WELCOME TO YOUR SMALL ESCAPE</span><button id="close-help" class="icon-button" aria-label="Close instructions"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="help-title">You can't play<br>a wrong note.</h2>
+      <p>ORBIT is a tiny musical garden. Each dot is a seed of sound. A sweep travels around the rings, playing what you've planted.</p>
+      <ol class="help-steps"><li><strong>Press play.</strong> Let your browser wake up the sound.</li><li><strong>Tap any dot.</strong> Add or remove a note. Each ring has its own pitch.</li><li><strong>Follow your feeling.</strong> Try a mood, slow things down, or grow a new constellation.</li><li><strong>Keep the moment.</strong> Share a link with your exact pattern, or download a WAV loop.</li></ol>
+      <p class="keyboard-hint">Keyboard: Tab to a note, then use arrow keys to explore and Enter or Space to toggle it. Space outside a control plays or pauses.</p>
+      <p class="keyboard-hint">Your garden saves on this device when browser storage is available. Switching moods grows a new pattern. Playback pauses when you leave the tab.</p>
+      <button id="start-button" class="secondary-button">A little less thinking. A little more playing.<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </dialog>
+    <dialog id="share-dialog" aria-labelledby="share-title">
+      <div class="dialog-top"><span class="eyebrow">A MOMENT WORTH PASSING ON</span><button id="close-share" class="icon-button" aria-label="Close sharing"><svg><use href="#i-close"/></svg></button></div>
+      <h2 id="share-title">Send a little wonder.</h2>
+      <p>This link holds your notes, mood, and tempo. No account or upload needed.</p>
+      <label class="control-label" for="share-url">YOUR GARDEN LINK</label>
+      <input id="share-url" type="url" readonly>
+      <button id="copy-button" class="secondary-button">Copy link<svg aria-hidden="true"><use href="#i-share"/></svg></button>
+    </dialog>
+    <p id="toast" class="toast" role="status" aria-live="polite"></p>
+    <script type="module" src="./app.mjs"></script>
+  </body>
+</html>
